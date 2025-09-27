@@ -1,0 +1,100 @@
+.header-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 40px;
+    background-color: white;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.left-logo {
+    flex: 0 0 auto;
+}
+
+.title {
+    flex: 1;
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+    margin: 0 30px;
+}
+
+.right-logo {
+    flex: 0 0 auto;
+}
+
+.header-container {
+    background: #ffffff;
+    padding: 30px 20px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    position: relative;
+    z-index: 1;
+}
+
+.title-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.title-logo {
+    height: 100px;
+    width: auto;
+    object-fit: contain;
+}
+
+.title {
+    font-size: 36px;
+    font-weight: 900;
+    color: #000000;
+    letter-spacing: 2px;
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* 管理員登入連結 */
+.admin-link {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 10px 20px;
+    background-color: rgba(91, 44, 131, 0.1);
+    color: #5B2C83;
+    text-decoration: none;
+    font-size: 18px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.admin-link:hover {
+    background-color: rgba(91, 44, 131, 0.2);
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .title-wrapper {
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+    
+    .title-logo {
+        height: 60px;
+    }
+    
+    .title {
+        font-size: 20px;
+        white-space: normal;
+        text-align: center;
+    }
+    
+    .admin-link {
+        position: static;
+        margin-top: 15px;
+        display: inline-block;
+    }
+}
