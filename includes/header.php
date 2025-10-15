@@ -71,7 +71,7 @@ $clubName = "學生聯盟積分排行榜";
         }
 
         .title-logo {
-            height: 100px;
+            height: 150px;
             /* 增加標誌大小 */
             width: auto;
             object-fit: contain;
@@ -303,9 +303,9 @@ $clubName = "學生聯盟積分排行榜";
 <!-- 標題區域 -->
 <div class="header-container">
     <div class="title-wrapper">
-        <img src="image/LOGO.png" alt="LOGO" class="title-logo">
+        <img src="image/LOGO_new.png" alt="LOGO" class="title-logo">
         <h1 class="title"><?php echo $clubName; ?></h1>
-        <img src="image/LOGO.png" alt="LOGO" class="title-logo">
+        <img src="image/LOGO_new.png" alt="LOGO" class="title-logo">
     </div>
     <a href="admin/admin_login.php" class="admin-link" title="管理員登入">⚙️</a>
 </div>

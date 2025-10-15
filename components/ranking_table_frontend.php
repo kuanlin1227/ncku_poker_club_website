@@ -397,7 +397,7 @@ function getRankIconForDisplay($rank)
                         <th style="padding: 18px; text-align: center; color: #667eea; font-weight: 600;">賽事名稱</th>
                         <th style="padding: 18px; text-align: center; color: #667eea; font-weight: 600;">排名</th>
                         <th style="padding: 18px; text-align: center; color: #667eea; font-weight: 600;">獎金</th>
-                        <th style="padding: 18px; text-align: center; color: #667eea; font-weight: 600;">KO積分</th>
+                        <th style="padding: 18px; text-align: center; color: #667eea; font-weight: 600;">積分</th>
                     </tr>
                 </thead>
                 <tbody id="sessionsList">

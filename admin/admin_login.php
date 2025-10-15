@@ -3,8 +3,8 @@
 session_start();
 
 // 管理員帳號設定
-$admin_username = 'admin';
-$admin_password = 'ncku2024'; // 請改成你想要的密碼
+$admin_username = 'jason30567';
+$admin_password = 'aaa888'; // 請改成你想要的密碼
 
 $error = '';
 

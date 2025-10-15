@@ -11,9 +11,6 @@ if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== tru
 // 引入必要檔案
 require_once '../config/database.php';
 require_once '../handlers/session_handler.php';
-// require_once 'handlers/add_handler.php';
-// require_once 'handlers/score_handler.php';
-// require_once 'handlers/delete_handler.php';
 
 // 處理登出
 if (isset($_GET['logout'])) {
@@ -40,6 +37,46 @@ if (isset($_GET['delete'])) {
         }
     } catch (Exception $e) {
         $message = "刪除失敗：" . $e->getMessage();
+        $messageType = "error";
+    }
+}
+
+// 處理玩家編輯
+if (isset($_POST['update_player'])) {
+    try {
+        $playerId = intval($_POST['player_id']);
+        $playerName = trim($_POST['player_name']);
+        $pokerfansId = trim($_POST['pokerfans_id']);
+        $score = floatval($_POST['score']);
+
+        if (empty($playerName) || empty($pokerfansId)) {
+            throw new Exception("姓名和 Pokerfans ID 不能為空");
+        }
+
+        $stmt = $pdo->prepare("
+            UPDATE players 
+            SET player_name = :name, 
+                pokerfans_id = :pokerfans_id, 
+                score = :score 
+            WHERE id = :id
+        ");
+
+        $result = $stmt->execute([
+            ':name' => $playerName,
+            ':pokerfans_id' => $pokerfansId,
+            ':score' => $score,
+            ':id' => $playerId
+        ]);
+
+        if ($result) {
+            $message = "玩家資料更新成功！";
+            $messageType = "success";
+        } else {
+            $message = "更新失敗！";
+            $messageType = "error";
+        }
+    } catch (Exception $e) {
+        $message = "更新失敗：" . $e->getMessage();
         $messageType = "error";
     }
 }
@@ -188,6 +225,25 @@ $currentAction = $_GET['action'] ?? 'dashboard';
             transform: translateY(-1px);
         }
 
+        .edit-btn {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .edit-btn:hover {
+            background-color: #1976D2;
+            transform: translateY(-1px);
+        }
+
         /* 統計卡片樣式 */
         .dashboard-stats {
             display: grid;
@@ -296,6 +352,52 @@ $currentAction = $_GET['action'] ?? 'dashboard';
             background-color: #ffeaea;
             color: #c62828;
             border-left: 4px solid #f44336;
+        }
+
+        /* 編輯模式樣式 */
+        .edit-mode-input {
+            padding: 8px;
+            border: 2px solid #2196F3;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        .edit-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .save-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .save-btn:hover {
+            background-color: #45a049;
+        }
+
+        .cancel-btn {
+            background-color: #666;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .cancel-btn:hover {
+            background-color: #555;
         }
 
         @media (max-width: 768px) {
@@ -412,9 +514,6 @@ $currentAction = $_GET['action'] ?? 'dashboard';
             <a href="?action=add" class="nav-btn <?php echo $currentAction === 'add' ? 'active' : ''; ?>">
                 新增玩家
             </a>
-            <!-- <a href="?action=score" class="nav-btn <?php echo $currentAction === 'score' ? 'active' : ''; ?>">
-                積分調整
-            </a> -->
             <a href="?action=manage" class="nav-btn <?php echo $currentAction === 'manage' ? 'active' : ''; ?>">
                 玩家管理
             </a>
@@ -592,65 +691,17 @@ $currentAction = $_GET['action'] ?? 'dashboard';
                     </form>
                 </div>
 
-            <?php elseif ($currentAction === 'score'): ?>
-                <!-- 積分調整表單 -->
-                <div class="form-container">
-                    <h2 class="form-title">積分調整</h2>
-
-                    <?php
-                    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['adjust_score'])) {
-                        try {
-                            $playerName = trim($_POST['player_name']);
-                            $adjustment = floatval($_POST['adjustment']);
-
-                            if (empty($playerName)) {
-                                throw new Exception("請輸入玩家姓名");
-                            }
-
-                            $result = adjustPlayerScore($playerName, $adjustment);
-
-                            if ($result) {
-                                echo "<div class='result-container result-success'>";
-                                echo "積分調整成功！<br>";
-                                echo "玩家：" . htmlspecialchars($result['name']) . "<br>";
-                                echo "調整前：" . $result['old_score'] . "<br>";
-                                echo "調整後：" . $result['new_score'];
-                                echo "</div>";
-                            } else {
-                                echo "<div class='result-container result-error'>積分調整失敗！</div>";
-                            }
-                        } catch (Exception $e) {
-                            echo "<div class='result-container result-error'>調整失敗：" . htmlspecialchars($e->getMessage()) . "</div>";
-                        }
-                    }
-                    ?>
-
-                    <form method="POST">
-                        <div class="form-group">
-                            <label class="form-label">玩家姓名</label>
-                            <input type="text" name="player_name" class="form-input" required placeholder="請輸入玩家姓名">
-                        </div>
-
-                        <div class="form-group">
-                            <label class="form-label">積分調整量（可為負數）</label>
-                            <input type="number" step="0.01" name="adjustment" class="form-input" required
-                                placeholder="例如：+50.00 或 -25.50">
-                        </div>
-
-                        <button type="submit" name="adjust_score" class="submit-button">
-                            調整積分
-                        </button>
-                    </form>
-                </div>
-
             <?php elseif ($currentAction === 'manage'): ?>
                 <!-- 玩家管理頁面 -->
                 <h2>玩家管理</h2>
-                <p style="color: #666; margin-bottom: 20px;">在此頁面可以刪除玩家資料。請謹慎操作，刪除後無法復原。</p>
+                <p style="color: #666; margin-bottom: 20px;">在此頁面可以編輯或刪除玩家資料。請謹慎操作，刪除後無法復原。</p>
 
                 <?php
                 // 處理搜尋
                 $searchQuery = isset($_GET['search']) ? trim($_GET['search']) : '';
+
+                // 取得要編輯的玩家ID
+                $editPlayerId = isset($_GET['edit']) ? intval($_GET['edit']) : 0;
 
                 try {
                     if (!empty($searchQuery)) {
@@ -705,42 +756,91 @@ $currentAction = $_GET['action'] ?? 'dashboard';
                         </thead>
                         <tbody>
                             <?php foreach ($managePlayers as $player): ?>
-                                <tr>
-                                    <td>
-                                        <?php
-                                        switch ($player['rank_position']) {
-                                            case 1:
-                                                echo '🥇';
-                                                break;
-                                            case 2:
-                                                echo '🥈';
-                                                break;
-                                            case 3:
-                                                echo '🥉';
-                                                break;
-                                            default:
-                                                echo '';
-                                        }
-                                        ?>
-                                        <?php echo $player['rank_position']; ?>
-                                    </td>
-                                    <td><?php echo htmlspecialchars($player['player_name']); ?></td>
-                                    <td><?php echo htmlspecialchars($player['pokerfans_id']); ?></td>
-                                    <td><?php echo number_format($player['score'], 2); ?></td>
-                                    <td>
-                                        <a href="?action=manage_sessions&pokerfans_id=<?php echo urlencode($player['pokerfans_id']); ?>"
-                                            style="color: #2196F3; text-decoration: underline; cursor: pointer;">
-                                            <?php echo $player['total_session']; ?> 場
-                                        </a>
-                                    </td>
-                                    <td>
-                                        <a href="?action=manage&delete=<?php echo urlencode($player['pokerfans_id']); ?><?php echo !empty($searchQuery) ? '&search=' . urlencode($searchQuery) : ''; ?>"
-                                            class="delete-btn"
-                                            onclick="return confirm('確定要刪除玩家「<?php echo htmlspecialchars($player['player_name']); ?>」嗎？\n\n此操作無法復原！');">
-                                            刪除
-                                        </a>
-                                    </td>
-                                </tr>
+                                <?php if ($editPlayerId === $player['id']): ?>
+                                    <!-- 編輯模式 -->
+                                    <tr style="background-color: #e3f2fd;">
+                                        <td>
+                                            <?php
+                                            switch ($player['rank_position']) {
+                                                case 1:
+                                                    echo '🥇';
+                                                    break;
+                                                case 2:
+                                                    echo '🥈';
+                                                    break;
+                                                case 3:
+                                                    echo '🥉';
+                                                    break;
+                                                default:
+                                                    echo '';
+                                            }
+                                            ?>
+                                            <?php echo $player['rank_position']; ?>
+                                        </td>
+                                        <td colspan="5">
+                                            <form method="POST"
+                                                action="?action=manage<?php echo !empty($searchQuery) ? '&search=' . urlencode($searchQuery) : ''; ?>">
+                                                <input type="hidden" name="player_id" value="<?php echo $player['id']; ?>">
+                                                <div
+                                                    style="display: grid; grid-template-columns: 1fr 1fr 1fr 2fr; gap: 10px; align-items: center;">
+                                                    <input type="text" name="player_name" class="edit-mode-input"
+                                                        value="<?php echo htmlspecialchars($player['player_name']); ?>" placeholder="姓名"
+                                                        required>
+                                                    <input type="text" name="pokerfans_id" class="edit-mode-input"
+                                                        value="<?php echo htmlspecialchars($player['pokerfans_id']); ?>"
+                                                        placeholder="Pokerfans ID" required>
+                                                    <input type="number" step="0.01" name="score" class="edit-mode-input"
+                                                        value="<?php echo $player['score']; ?>" placeholder="積分" required>
+                                                    <div class="edit-actions">
+                                                        <button type="submit" name="update_player" class="save-btn">✓ 儲存</button>
+                                                        <a href="?action=manage<?php echo !empty($searchQuery) ? '&search=' . urlencode($searchQuery) : ''; ?>"
+                                                            class="cancel-btn">✕ 取消</a>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                <?php else: ?>
+                                    <!-- 一般顯示模式 -->
+                                    <tr>
+                                        <td>
+                                            <?php
+                                            switch ($player['rank_position']) {
+                                                case 1:
+                                                    echo '🥇';
+                                                    break;
+                                                case 2:
+                                                    echo '🥈';
+                                                    break;
+                                                case 3:
+                                                    echo '🥉';
+                                                    break;
+                                                default:
+                                                    echo '';
+                                            }
+                                            ?>
+                                            <?php echo $player['rank_position']; ?>
+                                        </td>
+                                        <td><?php echo htmlspecialchars($player['player_name']); ?></td>
+                                        <td><?php echo htmlspecialchars($player['pokerfans_id']); ?></td>
+                                        <td><?php echo number_format($player['score'], 2); ?></td>
+                                        <td>
+                                            <a href="?action=manage_sessions&pokerfans_id=<?php echo urlencode($player['pokerfans_id']); ?>"
+                                                style="color: #2196F3; text-decoration: underline; cursor: pointer;">
+                                                <?php echo $player['total_session']; ?> 場
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <a href="?action=manage&edit=<?php echo $player['id']; ?><?php echo !empty($searchQuery) ? '&search=' . urlencode($searchQuery) : ''; ?>"
+                                                class="edit-btn">編輯</a>
+                                            <a href="?action=manage&delete=<?php echo urlencode($player['pokerfans_id']); ?><?php echo !empty($searchQuery) ? '&search=' . urlencode($searchQuery) : ''; ?>"
+                                                class="delete-btn"
+                                                onclick="return confirm('確定要刪除玩家「<?php echo htmlspecialchars($player['player_name']); ?>」嗎？\n\n此操作無法復原！');">
+                                                刪除
+                                            </a>
+                                        </td>
+                                    </tr>
+                                <?php endif; ?>
                             <?php endforeach; ?>
                         </tbody>
                     </table>
