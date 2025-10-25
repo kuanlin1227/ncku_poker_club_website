@@ -705,7 +705,7 @@ $currentAction = $_GET['action'] ?? 'dashboard';
 
                 try {
                     if (!empty($searchQuery)) {
-                        $managePlayers = searchPlayersByName('%' . $searchQuery . '%');
+                        $managePlayers = searchPlayersByNameOrId('%' . $searchQuery . '%');
                     } else {
                         $managePlayers = getAllPlayers();
                     }
@@ -719,7 +719,7 @@ $currentAction = $_GET['action'] ?? 'dashboard';
                 <div style="margin-bottom: 20px;">
                     <form method="GET" style="display: flex; gap: 10px; align-items: center;">
                         <input type="hidden" name="action" value="manage">
-                        <input type="text" name="search" placeholder="搜尋玩家姓名..."
+                        <input type="text" name="search" placeholder="搜尋玩家姓名或ID..."
                             value="<?php echo htmlspecialchars($searchQuery); ?>"
                             style="flex: 1; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px;">
                         <button type="submit"

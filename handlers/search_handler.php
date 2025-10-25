@@ -21,7 +21,7 @@ if (isset($_GET['tableSearch']) || isset($_POST['tableSearch'])) {
     // 從資料庫搜尋
     if (!empty($tableSearchQuery)) {
         try {
-            $filteredData = searchPlayersByName($tableSearchQuery);
+            $filteredData = searchPlayersByNameOrId($tableSearchQuery);
         } catch (Exception $e) {
             error_log("Search failed: " . $e->getMessage());
             $filteredData = [];

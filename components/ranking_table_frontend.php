@@ -10,7 +10,7 @@ $tableSearchQuery = isset($_GET['tableSearch']) ? trim($_GET['tableSearch']) : '
 // 取得資料
 if (!empty($tableSearchQuery)) {
     // 搜尋特定玩家
-    $rawData = searchPlayersByName('%' . $tableSearchQuery . '%');
+    $rawData = searchPlayersByNameOrId('%' . $tableSearchQuery . '%');
 } else {
     // 取得所有玩家
     $rawData = getAllPlayers();
@@ -275,7 +275,7 @@ function getRankIconForDisplay($rank)
 <!-- 表格搜尋框 -->
 <div class="table-search-container">
     <form class="table-search-form" method="GET">
-        <input type="text" name="tableSearch" class="table-search-input" placeholder="搜尋玩家姓名..."
+        <input type="text" name="tableSearch" class="table-search-input" placeholder="搜尋玩家姓名或ID..."
             value="<?php echo htmlspecialchars($tableSearchQuery); ?>">
         <button type="submit" class="table-search-button">
             🔍 搜尋

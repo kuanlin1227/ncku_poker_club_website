@@ -91,7 +91,7 @@ function getRankIcon($player)
 }
 
 // 根據姓名搜尋玩家
-function searchPlayersByName($searchQuery)
+function searchPlayersByNameOrId($searchQuery)
 {
     global $pdo;
 
@@ -106,6 +106,7 @@ function searchPlayersByName($searchQuery)
                 total_session
             FROM players 
             WHERE player_name LIKE :search 
+            OR pokerfans_id LIKE :search
             ORDER BY score DESC, player_name ASC
         ");
         $stmt->execute([':search' => $searchQuery]);
